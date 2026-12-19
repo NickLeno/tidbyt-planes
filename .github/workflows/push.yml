@@ -1,0 +1,30 @@
+name: Push planes to Tidbyt
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Pixlet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo tidbyt/pixlet --pattern '*linux_amd64.tar.gz' --output pixlet.tar.gz
+          tar -xzf pixlet.tar.gz
+          PIXLET=$(find . -name pixlet -type f | head -1)
+          chmod +x "$PIXLET"
+          echo "PIXLET=$PIXLET" >> "$GITHUB_ENV"
+          "$PIXLET" version
+
+      - name: Render and push
+        env:
+          TIDBYT_API_TOKEN: ${{ secrets.TIDBYT_API_TOKEN }}
+        run: |
+          "$PIXLET" render planes_overhead.star
+          "$PIXLET" push --background --installation-id planes "${{ secrets.TIDBYT_DEVICE_ID }}" planes_overhead.webp
