@@ -36,5 +36,5 @@ jobs:
             "$PIXLET" render planes_overhead.star \
               && "$PIXLET" push --background --installation-id planes "$TIDBYT_DEVICE_ID" planes_overhead.webp \
               || echo "refresh failed, will retry"
-            sleep 120
+            sleep 300
           done
