@@ -17,7 +17,7 @@ DEFAULT_LOCATION = json.encode({
 DEFAULT_RADIUS_NM = "20"
 MAX_PLANES = 4
 
-API_URL = "https://api.airplanes.live/v2/point/%s/%s/%s"
+API_URL = "https://api.adsb.lol/v2/point/%s/%s/%s"
 
 def main(config):
     loc = json.decode(config.get("location", DEFAULT_LOCATION))
@@ -25,7 +25,7 @@ def main(config):
     lng = str(loc["lng"])
     radius = config.get("radius", DEFAULT_RADIUS_NM)
 
-    rep = http.get(API_URL % (lat, lng, radius), ttl_seconds = 15)
+    rep = http.get(API_URL % (lat, lng, radius), headers = {"User-Agent": "tidbyt-planes/1.0"}, ttl_seconds = 15)
     if rep.status_code != 200:
         return message("API error %d" % rep.status_code)
 
