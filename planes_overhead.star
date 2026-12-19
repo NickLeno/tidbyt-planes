@@ -60,7 +60,12 @@ def plane_frame(a):
     spd_txt = "%d kt" % int(gs) if gs != None else "-- kt"
 
     dst = a.get("dst")
-    dst_txt = "%.1f mi" % (dst * 1.15078) if dst != None else "-- mi"
+    
+    if dst != None:
+        tenths = int(dst * 1.15078 * 10 + 0.5)
+        dst_txt = "%d.%d mi" % (tenths // 10, tenths % 10)
+    else:
+        dst_txt = "-- mi"
 
     return render.Column(
         children = [
