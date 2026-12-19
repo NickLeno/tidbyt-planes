@@ -2,12 +2,17 @@ name: Push planes to Tidbyt
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
+
+concurrency:
+  group: tidbyt-planes
+  cancel-in-progress: true
 
 jobs:
   push:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -22,9 +27,14 @@ jobs:
           echo "PIXLET=$PIXLET" >> "$GITHUB_ENV"
           "$PIXLET" version
 
-      - name: Render and push
+      - name: Refresh every 2 minutes
         env:
           TIDBYT_API_TOKEN: ${{ secrets.TIDBYT_API_TOKEN }}
+          TIDBYT_DEVICE_ID: ${{ secrets.TIDBYT_DEVICE_ID }}
         run: |
-          "$PIXLET" render planes_overhead.star
-          "$PIXLET" push --background --installation-id planes "${{ secrets.TIDBYT_DEVICE_ID }}" planes_overhead.webp
+          for i in $(seq 1 8); do
+            "$PIXLET" render planes_overhead.star \
+              && "$PIXLET" push --background --installation-id planes "$TIDBYT_DEVICE_ID" planes_overhead.webp \
+              || echo "refresh failed, will retry"
+            sleep 120
+          done
